@@ -230,3 +230,1093 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#f
   .m-call{border:1px solid var(--border);color:var(--pink-2);background:rgba(255,77,148,.10)}
   .m-book{background:linear-gradient(135deg,#ff4d94,#c2196a);color:#fff;box-shadow:0 10px 26px rgba(255,77,148,.4)}
 }
+document.documentElement.classList.add('js');
+
+window.addEventListener('DOMContentLoaded', function () {
+
+  /* ---- Мобильное меню ---- */
+  const burger = document.querySelector('.burger');
+  const nav = document.querySelector('.nav');
+  if (burger && nav) burger.addEventListener('click', () => nav.classList.toggle('open'));
+
+  /* ---- Анимация появления блоков при скролле ---- */
+  const revealItems = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+    revealItems.forEach((el) => io.observe(el));
+  } else {
+    revealItems.forEach((el) => el.classList.add('visible'));
+  }
+
+  /* ---- Плавный переход между внутренними страницами ---- */
+  document.querySelectorAll('a[href]').forEach((link) => {
+    const href = link.getAttribute('href');
+    if (!href) return;
+    if (href.startsWith('#') || href.startsWith('tel:') || href.startsWith('mailto:')) return;
+    if (href.startsWith('http') || link.target === '_blank') return;
+
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      document.body.classList.add('leaving');
+      setTimeout(() => { window.location.href = href; }, 300);
+    });
+  });
+
+  /* ---- Форма записи → страница «Спасибо» ---- */
+  const form = document.getElementById('bookingForm');
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      document.body.classList.add('leaving');
+      setTimeout(() => { window.location.href = 'thanks.html'; }, 300);
+    });
+  }
+
+  /* ---- Подстановка услуги из каталога (?service=...) ---- */
+  const params = new URLSearchParams(window.location.search);
+  const service = params.get('service');
+  const select = document.getElementById('service');
+  if (service && select) {
+    Array.from(select.options).forEach((o) => { if (o.value === service) select.value = service; });
+    const booking = document.getElementById('booking');
+    if (booking) setTimeout(() => booking.scrollIntoView({ behavior: 'smooth', block: 'center' }), 400);
+  }
+
+  /* ---- Фильтр каталога ---- */
+  const filters = document.querySelectorAll('.filter-btn');
+  if (filters.length) {
+    filters.forEach((btn) => btn.addEventListener('click', () => {
+      filters.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const cat = btn.dataset.filter;
+      document.querySelectorAll('.catalog-card').forEach((card) => {
+        const show = cat === 'all' || card.dataset.cat === cat;
+        card.classList.toggle('hidden', !show);
+        if (show) { card.classList.remove('visible'); void card.offsetWidth; card.classList.add('visible'); }
+      });
+    }));
+  }
+});
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rose Nail — маникюр в Минске | Запись онлайн за 2 часа</title>
+<meta name="description" content="Студия маникюра Rose Nail в центре Минска. Маникюр от 45 BYN, педикюр, наращивание, дизайн. Отвечаем на заявку в течение 2 часов. Онлайн-запись 24/7.">
+<meta name="keywords" content="маникюр минск, педикюр минск, наращивание ногтей, гель-лак, цены в BYN">
+<link rel="canonical" href="https://rosenail.by/index.html">
+<meta property="og:title" content="Rose Nail — маникюр в Минске">
+<meta property="og:description" content="Студия маникюра в центре Минска. Цены в BYN, онлайн-запись, ответ на заявку за 2 часа.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "NailSalon",
+  "name": "Rose Nail",
+  "image": "https://picsum.photos/seed/rosenail-hero/800/1000",
+  "url": "https://rosenail.by/",
+  "telephone": "+375291234567",
+  "priceRange": "20–120 BYN",
+  "currenciesAccepted": "BYN",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "ул. Зыбицкая, 4, 2 этаж, каб. 12",
+    "addressLocality": "Минск",
+    "postalCode": "220030",
+    "addressCountry": "BY"
+  },
+  "geo": { "@type": "GeoCoordinates", "latitude": 53.9045, "longitude": 27.5562 },
+  "openingHoursSpecification": [
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "opens": "09:00", "closes": "21:00" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": "10:00", "closes": "18:00" }
+  ],
+  "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.9", "reviewCount": "218" }
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo"><span class="logo-mark">✦</span> Rose Nail</a>
+    <nav class="nav" aria-label="Основная навигация">
+      <a href="index.html">Главная</a>
+      <a href="catalog.html">Каталог</a>
+      <a href="faq.html">Вопросы</a>
+      <a href="contacts.html">Контакты</a>
+    </nav>
+    <div class="header-actions">
+      <a href="tel:+375291234567" class="btn btn-ghost btn-sm">📞 Позвонить</a>
+      <a href="#booking" class="btn btn-primary btn-sm">Записаться</a>
+    </div>
+    <button class="burger" aria-label="Открыть меню">☰</button>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-text">
+      <span class="badge">📍 Минск · ул. Зыбицкая, 4</span>
+      <h1>Маникюр, который <span>хочется рассматривать</span></h1>
+      <p class="lead">Стерильные инструменты, укрепление без сколов до 4 недель и дизайн, который держится. Работаем с 2016 года — более 12 000 довольных клиентов.</p>
+      <div class="hero-buttons">
+        <a href="#booking" class="btn btn-primary">Записаться онлайн</a>
+        <a href="catalog.html" class="btn btn-outline">Смотреть каталог и цены</a>
+        <a href="tel:+375291234567" class="btn btn-ghost">📞 Позвонить</a>
+      </div>
+      <p class="promise">⏱ Отвечаем на каждую заявку в течение 2 часов</p>
+    </div>
+    <figure class="hero-figure">
+      <img src="https://picsum.photos/seed/rosenail-hero/800/1000" alt="Мастер студии Rose Nail выполняет маникюр с розовым покрытием">
+      <figcaption>Работа мастера Екатерины — нюдовый маникюр с укреплением гелем</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= ПРЕИМУЩЕСТВА ================= -->
+<div class="container">
+  <div class="strip">
+    <div class="strip-item reveal"><strong>2 часа</strong><span>Максимальное время ответа на заявку</span></div>
+    <div class="strip-item reveal"><strong>4 недели</strong><span>Гарантия на покрытие без сколов</span></div>
+    <div class="strip-item reveal"><strong>45 BYN</strong><span>Маникюр с покрытием от этой цены</span></div>
+    <div class="strip-item reveal"><strong>4.9 ★</strong><span>Средняя оценка по 218 отзывам</span></div>
+  </div>
+</div>
+
+<!-- ================= УСЛУГИ ================= -->
+<section>
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Услуги</span>
+      <h2>Популярное у наших гостей</h2>
+      <p>Полный прайс — в <a href="catalog.html" style="color:var(--pink-2);text-decoration:underline">каталоге маникюра</a>. Все цены указаны в белорусских рублях (BYN).</p>
+    </div>
+    <div class="grid-3">
+      <article class="card reveal">
+        <img src="https://picsum.photos/seed/nail-a/600/450" alt="Классический маникюр с гель-лаком нежного розового оттенка">
+        <figcaption>Нюдовый гель-лак — самая частая просьба клиентов</figcaption>
+        <div class="card-body">
+          <h3>Маникюр + гель-лак</h3>
+          <p>Аппаратная обработка, форма, укрепление и покрытие любым оттенком из 120 в палитре.</p>
+          <div class="card-foot"><span class="price">65 BYN</span><a href="index.html?service=Маникюр с гель-лаком#booking" class="btn btn-outline btn-sm">Записаться</a></div>
+        </div>
+      </article>
+      <article class="card reveal">
+        <img src="https://picsum.photos/seed/nail-b/600/450" alt="Педикюр с покрытием гель-лаком в студии Rose Nail">
+        <figcaption>Педикюр с покрытием — держится до 6 недель</figcaption>
+        <div class="card-body">
+          <h3>Педикюр + покрытие</h3>
+          <p>Обработка стоп, работа с натоптышами, покрытие гель-лаком и уход за кутикулой.</p>
+          <div class="card-foot"><span class="price">85 BYN</span><a href="index.html?service=Педикюр с покрытием#booking" class="btn btn-outline btn-sm">Записаться</a></div>
+        </div>
+      </article>
+      <article class="card reveal">
+        <img src="https://picsum.photos/seed/nail-c/600/450" alt="Наращивание ногтей на формах с дизайном">
+        <figcaption>Наращивание на формах — длина и форма под запрос</figcaption>
+        <div class="card-body">
+          <h3>Наращивание ногтей</h3>
+          <p>Гель на формах, моделирование формы и архитектуры. Дизайн рассчитывается отдельно.</p>
+          <div class="card-foot"><span class="price">120 BYN</span><a href="index.html?service=Наращивание ногтей#booking" class="btn btn-outline btn-sm">Записаться</a></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= МАСТЕР (пункт от себя №1) ================= -->
+<section>
+  <div class="container">
+    <div class="booking" style="align-items:center">
+      <figure class="reveal" style="margin:0">
+        <img src="https://picsum.photos/seed/master-kate/600/700" alt="Екатерина — ведущий мастер студии Rose Nail" style="border-radius:22px;border:1px solid var(--border);width:100%;object-fit:cover">
+        <figcaption>Екатерина, ведущий мастер и основательница студии</figcaption>
+      </figure>
+      <div class="reveal">
+        <span class="eyebrow">Мастер</span>
+        <h2>Екатерина — 9 лет в профессии</h2>
+        <p class="lead" style="margin-bottom:18px">Сертифицированный мастер по аппаратному маникюру и укреплению гелем. Постоянно повышает квалификацию — за 2025 год прошла 4 профильные программы.</p>
+        <div class="info-list">
+          <div class="info-item"><div class="ico">🏅</div><div><strong>Сертификаты</strong><span>Nail Art Academy (Минск), Gehwol Foot Care, Podology Pro</span></div></div>
+          <div class="info-item"><div class="ico">🩺</div><div><strong>Стерильность</strong><span>Сухожаровой шкаф + одноразовые пилки для каждого гостя</span></div></div>
+          <div class="info-item"><div class="ico">📚</div><div><strong>Обучение</strong><span>Индивидуальные курсы для начинающих мастеров — 350 BYN</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ОТЗЫВЫ ================= -->
+<section>
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Отзывы</span>
+      <h2>Что говорят клиенты</h2>
+      <p>Настоящие отзывы с Яндекс.Карт и Google — без редактуры.</p>
+    </div>
+    <div class="grid-3">
+      <div class="review reveal">
+        <div class="stars">★★★★★</div>
+        <p>«Хожу уже второй год, ни одного скола. Екатерина всегда подскажет, какой оттенок подойдёт под тон кожи. Записываюсь онлайн за минуту.»</p>
+        <div class="review-author"><div class="avatar">А</div><div><strong>Анна К.</strong><small>Яндекс.Карты · 14 марта 2026</small></div></div>
+      </div>
+      <div class="review reveal">
+        <div class="stars">★★★★★</div>
+        <p>«Очень чисто, инструменты вскрывают прямо при тебе. Педикюр сделали аккуратно, без боли. Цена честная — 85 рублей за всё с покрытием.»</p>
+        <div class="review-author"><div class="avatar">М</div><div><strong>Марина Д.</strong><small>Google · 2 февраля 2026</small></div></div>
+      </div>
+      <div class="review reveal">
+        <div class="stars">★★★★★</div>
+        <p>«Первый раз делала наращивание — боялась, что будет неудобно. Форму подобрали идеально, ничего не мешает. Держится уже месяц.»</p>
+        <div class="review-author"><div class="avatar">О</div><div><strong>Ольга В.</strong><small>Яндекс.Карты · 21 января 2026</small></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ЗАПИСЬ (пункт от себя №2) ================= -->
+<section id="booking">
+  <div class="container">
+    <div class="booking reveal">
+      <div>
+        <span class="eyebrow">Онлайн-запись</span>
+        <h2>Выберите услугу, дату и время</h2>
+        <p class="lead">Форма работает круглосуточно. Подтвердим запись звонком или сообщением в течение 2 часов в рабочее время.</p>
+        <p style="margin-top:20px" class="promise">⏱ Среднее время ответа — 18 минут</p>
+        <div class="info-item" style="margin-top:22px">
+          <div class="ico">📞</div>
+          <div><strong>Нужно срочно?</strong><a href="tel:+375291234567">+375 (29) 123-45-67</a></div>
+        </div>
+      </div>
+
+      <form id="bookingForm" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="name">Ваше имя *</label>
+            <input type="text" id="name" name="name" placeholder="Анна" required>
+          </div>
+          <div class="field">
+            <label for="phone">Телефон *</label>
+            <input type="tel" id="phone" name="phone" placeholder="+375 (29) 000-00-00" required>
+          </div>
+          <div class="field full">
+            <label for="service">Услуга</label>
+            <select id="service" name="service">
+              <option value="Классический маникюр">Классический маникюр — 45 BYN</option>
+              <option value="Маникюр с гель-лаком" selected>Маникюр с гель-лаком — 65 BYN</option>
+              <option value="Аппаратный маникюр">Аппаратный маникюр — 55 BYN</option>
+              <option value="Педикюр с покрытием">Педикюр с покрытием — 85 BYN</option>
+              <option value="Наращивание ногтей">Наращивание ногтей — 120 BYN</option>
+              <option value="Дизайн">Дизайн — от 5 BYN</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="date">Дата</label>
+            <input type="date" id="date" name="date">
+          </div>
+          <div class="field">
+            <label for="time">Время</label>
+            <select id="time" name="time">
+              <option>09:00</option><option>10:30</option><option>12:00</option>
+              <option selected>13:30</option><option>15:00</option><option>16:30</option>
+              <option>18:00</option><option>19:30</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="comment">Комментарий</label>
+            <textarea id="comment" name="comment" placeholder="Пожелания по цвету, форме, длине…"></textarea>
+          </div>
+          <div class="field full">
+            <label class="consent">
+              <input type="checkbox" required>
+              <span>Я согласен с <a href="privacy.html">политикой конфиденциальности</a> и обработкой персональных данных</span>
+            </label>
+          </div>
+          <div class="field full">
+            <button type="submit" class="btn btn-primary" style="width:100%">Отправить заявку</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ================= КАРТА ================= -->
+<section>
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Как добраться</span>
+      <h2>Мы в центре Минска</h2>
+      <p>5 минут пешком от станции метро «Немига». Подробный маршрут — на странице <a href="contacts.html" style="color:var(--pink-2);text-decoration:underline">контактов</a>.</p>
+    </div>
+    <div class="map-wrap reveal">
+      <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=27.5480%2C53.9000%2C27.5660%2C53.9090&amp;layer=mapnik&amp;marker=53.9045%2C27.5562" title="Карта: студия Rose Nail, Минск, ул. Зыбицкая 4" loading="lazy"></iframe>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a href="index.html" class="logo" style="margin-bottom:14px"><span class="logo-mark">✦</span> Rose Nail</a>
+      <p>Студия маникюра в центре Минска. Работаем с 2016 года.</p>
+    </div>
+    <div>
+      <h4>Навигация</h4>
+      <a href="index.html">Главная</a>
+      <a href="catalog.html">Каталог и цены</a>
+      <a href="faq.html">Частые вопросы</a>
+      <a href="contacts.html">Контакты и карта</a>
+    </div>
+    <div>
+      <h4>Документы</h4>
+      <a href="privacy.html">Политика конфиденциальности</a>
+      <a href="thanks.html">Страница «Спасибо»</a>
+    </div>
+    <div>
+      <h4>Контакты</h4>
+      <a href="tel:+375291234567">+375 (29) 123-45-67</a>
+      <p>Минск, ул. Зыбицкая, 4</p>
+      <p>Пн–Сб 09:00–21:00</p>
+    </div>
+  </div>
+  <div class="container footer-bottom">© 2026 Rose Nail. Все права защищены. Цены указаны в BYN.</div>
+</footer>
+
+<div class="mobile-cta">
+  <a href="tel:+375291234567" class="m-call">📞 Позвонить</a>
+  <a href="#booking" class="m-book">Записаться</a>
+</div>
+
+<script src="script.js"></script>
+</body>
+            </html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Каталог маникюра и цены в BYN — Rose Nail, Минск</title>
+<meta name="description" content="Каталог услуг студии Rose Nail: маникюр от 45 BYN, педикюр от 70 BYN, наращивание от 120 BYN, дизайн от 5 BYN. Выберите услугу и запишитесь онлайн за минуту.">
+<link rel="canonical" href="https://rosenail.by/catalog.html">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "Каталог услуг Rose Nail",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "item": { "@type": "Service", "name": "Классический маникюр", "offers": { "@type": "Offer", "price": "45", "priceCurrency": "BYN" } } },
+    { "@type": "ListItem", "position": 2, "item": { "@type": "Service", "name": "Маникюр с гель-лаком", "offers": { "@type": "Offer", "price": "65", "priceCurrency": "BYN" } } },
+    { "@type": "ListItem", "position": 3, "item": { "@type": "Service", "name": "Педикюр с покрытием", "offers": { "@type": "Offer", "price": "85", "priceCurrency": "BYN" } } },
+    { "@type": "ListItem", "position": 4, "item": { "@type": "Service", "name": "Наращивание ногтей", "offers": { "@type": "Offer", "price": "120", "priceCurrency": "BYN" } } }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo"><span class="logo-mark">✦</span> Rose Nail</a>
+    <nav class="nav" aria-label="Основная навигация">
+      <a href="index.html">Главная</a>
+      <a href="catalog.html">Каталог</a>
+      <a href="faq.html">Вопросы</a>
+      <a href="contacts.html">Контакты</a>
+    </nav>
+    <div class="header-actions">
+      <a href="tel:+375291234567" class="btn btn-ghost btn-sm">📞 Позвонить</a>
+      <a href="index.html#booking" class="btn btn-primary btn-sm">Записаться</a>
+    </div>
+    <button class="burger" aria-label="Открыть меню">☰</button>
+  </div>
+</header>
+
+<div class="page-hero container">
+  <span class="eyebrow">Каталог</span>
+  <h1>Выберите свой маникюр</h1>
+  <p>Все цены — в белорусских рублях (BYN). Нажмите «Выбрать», и услуга автоматически подставится в форму записи.</p>
+</div>
+
+<section>
+  <div class="container">
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">Все услуги</button>
+      <button class="filter-btn" data-filter="manicure">Маникюр</button>
+      <button class="filter-btn" data-filter="pedicure">Педикюр</button>
+      <button class="filter-btn" data-filter="extension">Наращивание</button>
+      <button class="filter-btn" data-filter="care">Уход и дизайн</button>
+    </div>
+
+    <div class="grid-3">
+
+      <article class="catalog-card card reveal" data-cat="manicure">
+        <img src="https://picsum.photos/seed/cat-1/600/450" alt="Классический обрезной маникюр без покрытия">
+        <figcaption>Классика без покрытия — аккуратно и натурально</figcaption>
+        <div class="card-body">
+          <h3>Классический маникюр</h3>
+          <p>Обработка кутикулы, придание формы, питательный уход за кутикулой и ногтевой пластиной.</p>
+          <div class="card-foot"><span class="price">45 BYN</span><a class="btn btn-outline btn-sm" href="index.html?service=Классический маникюр#booking">Выбрать</a></div>
+        </div>
+      </article>
+
+      <article class="catalog-card card reveal" data-cat="manicure">
+        <img src="https://picsum.photos/seed/cat-2/600/450" alt="Аппаратный маникюр с полировкой">
+        <figcaption>Аппаратный маникюр — деликатная обработка</figcaption>
+        <div class="card-body">
+          <h3>Аппаратный маникюр</h3>
+          <p>Работа фрезером без повреждения кожи, идеально для чувствительной кутикулы.</p>
+          <div class="card-foot"><span class="price">55 BYN</span><a class="btn btn-outline btn-sm" href="index.html?service=Аппаратный маникюр#booking">Выбрать</a></div>
+        </div>
+      </article>
+
+      <article class="catalog-card card reveal" data-cat="manicure">
+        <img src="https://picsum.photos/seed/cat-3/600/450" alt="Маникюр с покрытием гель-лаком розового оттенка">
+        <figcaption>Гель-лак — покрытие без сколов до 4 недель</figcaption>
+        <div class="card-body">
+          <h3>Маникюр с гель-лаком</h3>
+          <p>Полный маникюр + база, цвет из палитры 120 оттенков и закрепляющий топ.</p>
+          <div class="card-foot"><span class="price">65 BYN</span><a class="btn btn-outline btn-sm" href="index.html?service=Маникюр с гель-лаком#booking">Выбрать</a></div>
+        </div>
+      </article>
+
+      <article class="catalog-card card reveal" data-cat="pedicure">
+        <img src="https://picsum.photos/seed/cat-4/600/450" alt="Педикюр с обработкой стоп">
+        <figcaption>Педикюр с уходом — комфорт на месяц</figcaption>
+        <div class="card-body">
+          <h3>Педикюр</h3>
+          <p>Обработка стоп, работа с натоптышами и трещинами, уход за ногтями.</p>
+          <div class="card-foot"><span class="price">70 BYN</span><a class="btn btn-outline btn-sm" href="index.html?service=Педикюр#booking">Выбрать</a></div>
+        </div>
+      </article>
+
+      <article class="catalog-card card reveal" data-cat="pedicure">
+        <img src="https://picsum.photos/seed/cat-5/600/450" alt="Педикюр с покрытием гель-лаком">
+        <figcaption>Педикюр с покрытием — держится до 6 недель</figcaption>
+        <div class="card-body">
+          <h3>Педикюр с покрытием</h3>
+          <p>Полный педикюр + гель-лак. Отдельно — снятие старого покрытия (20 BYN).</p>
+          <div class="card-foot"><span class="price">85 BYN</span><a class="btn btn-outline btn-sm" href="index.html?service=Педикюр с покрытием#booking">Выбрать</a></div>
+        </div>
+      </article>
+
+      <article class="catalog-card card reveal" data-cat="extension">
+        <img src="https://picsum.photos/seed/cat-6/600/450" alt="Наращивание ногтей гелем на формах">
+        <figcaption>Наращивание на формах — любая длина и форма</figcaption>
+        <div class="card-body">
+          <h3>Наращивание ногтей</h3>
+          <p>Моделирование гелем на формах, выстраивание архитектуры ногтя.</p>
+          <div class="card-foot"><span class="price">120 BYN</span><a class="btn btn-outline btn-sm" href="index.html?service=Наращивание ногтей#booking">Выбрать</a></div>
+        </div>
+      </article>
+
+      <article class="catalog-card card reveal" data-cat="care">
+        <img src="https://picsum.photos/seed/cat-7/600/450" alt="Укрепление ногтей гелем">
+        <figcaption>Укрепление — защита для тонких ногтей</figcaption>
+        <div class="card-body">
+          <h3>Укрепление гелем</h3>
+          <p>Тонкий слой геля выравнивает пластину и защищает от сломов.</p>
+          <div class="card-foot"><span class="price">70 BYN</span><a class="btn btn-outline btn-sm" href="index.html?service=Укрепление гелем#booking">Выбрать</a></div>
+        </div>
+      </article>
+
+      <article class="catalog-card card reveal" data-cat="care">
+        <img src="https://picsum.photos/seed/cat-8/600/450" alt="Дизайн ногтей: слайдеры, втирка, роспись">
+        <figcaption>Дизайн — от минимализма до росписи</figcaption>
+        <div class="card-body">
+          <h3>Дизайн</h3>
+          <p>Слайдеры, втирка, стразы, роспись. Цена указана за один ноготь.</p>
+          <div class="card-foot"><span class="price">от 5 BYN</span><a class="btn btn-outline btn-sm" href="index.html?service=Дизайн#booking">Выбрать</a></div>
+        </div>
+      </article>
+
+    </div>
+
+    <p style="margin-top:38px;text-align:center">Не знаете, что выбрать? <a href="faq.html" style="color:var(--pink-2);text-decoration:underline">Посмотрите частые вопросы</a> или <a href="contacts.html" style="color:var(--pink-2);text-decoration:underline">позвоните нам</a>.</p>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a href="index.html" class="logo" style="margin-bottom:14px"><span class="logo-mark">✦</span> Rose Nail</a>
+      <p>Студия маникюра в центре Минска. Работаем с 2016 года.</p>
+    </div>
+    <div>
+      <h4>Навигация</h4>
+      <a href="index.html">Главная</a>
+      <a href="catalog.html">Каталог и цены</a>
+      <a href="faq.html">Частые вопросы</a>
+      <a href="contacts.html">Контакты и карта</a>
+    </div>
+    <div>
+      <h4>Документы</h4>
+      <a href="privacy.html">Политика конфиденциальности</a>
+      <a href="thanks.html">Страница «Спасибо»</a>
+    </div>
+    <div>
+      <h4>Контакты</h4>
+      <a href="tel:+375291234567">+375 (29) 123-45-67</a>
+      <p>Минск, ул. Зыбицкая, 4</p>
+      <p>Пн–Сб 09:00–21:00</p>
+    </div>
+  </div>
+  <div class="container footer-bottom">© 2026 Rose Nail. Все права защищены. Цены указаны в BYN.</div>
+</footer>
+
+<div class="mobile-cta">
+  <a href="tel:+375291234567" class="m-call">📞 Позвонить</a>
+  <a href="index.html#booking" class="m-book">Записаться</a>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5 частых вопросов о маникюре — Rose Nail, Минск</title>
+<meta name="description" content="Ответы на 5 частых вопросов: сколько держится гель-лак, как проходит запись, можно ли снять чужое покрытие, есть ли стерилизация, как оплатить. Отвечаем за 2 часа.">
+<link rel="canonical" href="https://rosenail.by/faq.html">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "Сколько держится гель-лак?", "acceptedAnswer": { "@type": "Answer", "text": "При соблюдении домашнего ухода покрытие держится 3–4 недели. Мы даём гарантию 4 недели без сколов — если появился скол по нашей вине, исправим бесплатно." } },
+    { "@type": "Question", "name": "Как записаться на маникюр?", "acceptedAnswer": { "@type": "Answer", "text": "Онлайн-формой на сайте или по телефону +375 (29) 123-45-67. На заявку с сайта отвечаем в течение 2 часов в рабочее время." } },
+    { "@type": "Question", "name": "Можно ли снять покрытие другого мастера?", "acceptedAnswer": { "@type": "Answer", "text": "Да. Снятие покрытия стоит 20 BYN и выполняется бережно, с сохранением длины и здоровья ногтя." } },
+    { "@type": "Question", "name": "Как вы стерилизуете инструменты?", "acceptedAnswer": { "@type": "Answer", "text": "Инструменты проходят дезинфекцию, ультразвуковую очистку и сухожаровую стерилизацию при 180 °C. Пилки и файлы — одноразовые, вскрываются при клиенте." } },
+    { "@type": "Question", "name": "Как можно оплатить услуги?", "acceptedAnswer": { "@type": "Answer", "text": "Наличными в BYN, картой или переводом. Все цены указаны в белорусских рублях без скрытых доплат." } }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo"><span class="logo-mark">✦</span> Rose Nail</a>
+    <nav class="nav" aria-label="Основная навигация">
+      <a href="index.html">Главная</a>
+      <a href="catalog.html">Каталог</a>
+      <a href="faq.html">Вопросы</a>
+      <a href="contacts.html">Контакты</a>
+    </nav>
+    <div class="header-actions">
+      <a href="tel:+375291234567" class="btn btn-ghost btn-sm">📞 Позвонить</a>
+      <a href="index.html#booking" class="btn btn-primary btn-sm">Записаться</a>
+    </div>
+    <button class="burger" aria-label="Открыть меню">☰</button>
+  </div>
+</header>
+
+<div class="page-hero container">
+  <span class="eyebrow">FAQ</span>
+  <h1>5 частых вопросов</h1>
+  <p>Если не нашли ответ — позвоните или оставьте заявку. <strong style="color:var(--pink-2)">Отвечаем в течение 2 часов.</strong></p>
+</div>
+
+<section>
+  <div class="container" style="max-width:840px">
+
+    <details class="faq-item reveal" open>
+      <summary>Сколько держится гель-лак?</summary>
+      <p>При соблюдении домашнего ухода покрытие держится 3–4 недели. Мы даём гарантию 4 недели без сколов: если скол появился по нашей вине, исправим бесплатно. Дольше всего держится на укреплённой базе — её мы рекомендуем для тонких и слоящихся ногтей.</p>
+    </details>
+
+    <details class="faq-item reveal">
+      <summary>Как записаться на маникюр?</summary>
+      <p>Двумя способами: через <a href="index.html#booking" style="color:var(--pink-2);text-decoration:underline">онлайн-форму на сайте</a> (работает круглосуточно) или по телефону <a href="tel:+375291234567" style="color:var(--pink-2);text-decoration:underline">+375 (29) 123-45-67</a>. На заявку с сайта отвечаем в течение 2 часов в рабочее время.</p>
+    </details>
+
+    <details class="faq-item reveal">
+      <summary>Можно ли прийти со своим покрытием от другого мастера?</summary>
+      <p>Да. Снятие чужого покрытия стоит 20 BYN и выполняется бережно, с сохранением длины и здоровья ногтя. Предупредите об этом при записи — заложим дополнительное время.</p>
+    </details>
+
+    <details class="faq-item reveal">
+      <summary>Как вы стерилизуете инструменты?</summary>
+      <p>Инструменты проходят три этапа: дезинфекция, ультразвуковая очистка и сухожаровой стерилизатор при 180 °C. Пилки, файлы и апельсиновые палочки — одноразовые и вскрываются при вас. Все цены на услуги смотрите в <a href="catalog.html" style="color:var(--pink-2);text-decoration:underline">каталоге</a>.</p>
+    </details>
+
+    <details class="faq-item reveal">
+      <summary>Как можно оплатить услуги?</summary>
+      <p>Наличными в BYN, картой или переводом на счёт. Все цены указаны в белорусских рублях, без скрытых доплат. Полный прайс — в <a href="catalog.html" style="color:var(--pink-2);text-decoration:underline">каталоге услуг</a>.</p>
+    </details>
+
+    <div class="reveal" style="text-align:center;margin-top:46px">
+      <p style="margin-bottom:18px">Остались вопросы? Позвоните — ответим лично.</p>
+      <a href="tel:+375291234567" class="btn btn-primary">📞 +375 (29) 123-45-67</a>
+    </div>
+
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a href="index.html" class="logo" style="margin-bottom:14px"><span class="logo-mark">✦</span> Rose Nail</a>
+      <p>Студия маникюра в центре Минска. Работаем с 2016 года.</p>
+    </div>
+    <div>
+      <h4>Навигация</h4>
+      <a href="index.html">Главная</a>
+      <a href="catalog.html">Каталог и цены</a>
+      <a href="faq.html">Частые вопросы</a>
+      <a href="contacts.html">Контакты и карта</a>
+    </div>
+    <div>
+      <h4>Документы</h4>
+      <a href="privacy.html">Политика конфиденциальности</a>
+      <a href="thanks.html">Страница «Спасибо»</a>
+    </div>
+    <div>
+      <h4>Контакты</h4>
+      <a href="tel:+375291234567">+375 (29) 123-45-67</a>
+      <p>Минск, ул. Зыбицкая, 4</p>
+      <p>Пн–Сб 09:00–21:00</p>
+    </div>
+  </div>
+  <div class="container footer-bottom">© 2026 Rose Nail. Все права защищены. Цены указаны в BYN.</div>
+</footer>
+
+<div class="mobile-cta">
+  <a href="tel:+375291234567" class="m-call">📞 Позвонить</a>
+  <a href="index.html#booking" class="m-book">Записаться</a>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Контакты и как добраться — Rose Nail, Минск, ул. Зыбицкая 4</title>
+<meta name="description" content="Адрес студии Rose Nail: Минск, ул. Зыбицкая, 4, 2 этаж, каб. 12. 5 минут от метро «Немига». Телефон +375 (29) 123-45-67. Карта и схема проезда.">
+<link rel="canonical" href="https://rosenail.by/contacts.html">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "NailSalon",
+  "name": "Rose Nail",
+  "telephone": "+375291234567",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "ул. Зыбицкая, 4, 2 этаж, каб. 12",
+    "addressLocality": "Минск",
+    "postalCode": "220030",
+    "addressCountry": "BY"
+  },
+  "geo": { "@type": "GeoCoordinates", "latitude": 53.9045, "longitude": 27.5562 },
+  "openingHours": "Mo-Sa 09:00-21:00, Su 10:00-18:00"
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo"><span class="logo-mark">✦</span> Rose Nail</a>
+    <nav class="nav" aria-label="Основная навигация">
+      <a href="index.html">Главная</a>
+      <a href="catalog.html">Каталог</a>
+      <a href="faq.html">Вопросы</a>
+      <a href="contacts.html">Контакты</a>
+    </nav>
+    <div class="header-actions">
+      <a href="tel:+375291234567" class="btn btn-ghost btn-sm">📞 Позвонить</a>
+      <a href="index.html#booking" class="btn btn-primary btn-sm">Записаться</a>
+    </div>
+    <button class="burger" aria-label="Открыть меню">☰</button>
+  </div>
+</header>
+
+<div class="page-hero container">
+  <span class="eyebrow">Контакты</span>
+  <h1>Как нас найти</h1>
+  <p>Мы в двух минутах от Верхнего города — в историческом центре Минска.</p>
+</div>
+
+<section>
+  <div class="container">
+    <div class="booking" style="grid-template-columns:1fr 1fr;align-items:start">
+
+      <div class="reveal">
+        <h2 style="margin-bottom:22px">Rose Nail</h2>
+        <div class="info-list">
+          <div class="info-item">
+            <div class="ico">📍</div>
+            <div><strong>Адрес</strong><span>г. Минск, ул. Зыбицкая, 4, 2 этаж, каб. 12</span></div>
+          </div>
+          <div class="info-item">
+            <div class="ico">📞</div>
+            <div><strong>Телефон</strong><a href="tel:+375291234567">+375 (29) 123-45-67</a></div>
+          </div>
+          <div class="info-item">
+            <div class="ico">✉️</div>
+            <div><strong>E-mail</strong><a href="mailto:hello@rosenail.by">hello@rosenail.by</a></div>
+          </div>
+          <div class="info-item">
+            <div class="ico">🕘</div>
+            <div><strong>Часы работы</strong><span>Пн–Сб 09:00–21:00<br>Вс 10:00–18:00</span></div>
+          </div>
+          <div class="info-item">
+            <div class="ico">⏱</div>
+            <div><strong>Время ответа</strong><span>На заявки с сайта — не более 2 часов</span></div>
+          </div>
+        </div>
+
+        <h3 style="margin:30px 0 12px">Как добраться</h3>
+        <ul style="color:var(--muted);font-size:15px;padding-left:20px;line-height:1.9">
+          <li><strong style="color:var(--text)">Метро:</strong> ст. «Немига», выход к Верхнему городу, далее 5 минут пешком по ул. Зыбицкой.</li>
+          <li><strong style="color:var(--text)">Автобус:</strong> № 24, 38, 91 — остановка «Площадь Свободы», 3 минуты пешком.</li>
+          <li><strong style="color:var(--text)">На авто:</strong> платная парковка во дворе дома (1 BYN/час), въезд с ул. Герцена.</li>
+        </ul>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:26px">
+          <a href="tel:+375291234567" class="btn btn-primary">📞 Позвонить</a>
+          <a href="index.html#booking" class="btn btn-outline">Записаться онлайн</a>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <div class="map-wrap">
+          <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=27.5480%2C53.9000%2C27.5660%2C53.9090&amp;layer=mapnik&amp;marker=53.9045%2C27.5562" title="Карта: Rose Nail, Минск, ул. Зыбицкая 4" loading="lazy" style="height:480px"></iframe>
+        </div>
+        <figure style="margin-top:14px">
+          <img src="https://picsum.photos/seed/entrance/800/400" alt="Вход в студию Rose Nail со стороны улицы Зыбицкой" style="border-radius:18px;border:1px solid var(--border)">
+          <figcaption>Вход со стороны улицы — розовая вывеска на втором этаже</figcaption>
+        </figure>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a href="index.html" class="logo" style="margin-bottom:14px"><span class="logo-mark">✦</span> Rose Nail</a>
+      <p>Студия маникюра в центре Минска. Работаем с 2016 года.</p>
+    </div>
+    <div>
+      <h4>Навигация</h4>
+      <a href="index.html">Главная</a>
+      <a href="catalog.html">Каталог и цены</a>
+      <a href="faq.html">Частые вопросы</a>
+      <a href="contacts.html">Контакты и карта</a>
+    </div>
+    <div>
+      <h4>Документы</h4>
+      <a href="privacy.html">Политика конфиденциальности</a>
+      <a href="thanks.html">Страница «Спасибо»</a>
+    </div>
+    <div>
+      <h4>Контакты</h4>
+      <a href="tel:+375291234567">+375 (29) 123-45-67</a>
+      <p>Минск, ул. Зыбицкая, 4</p>
+      <p>Пн–Сб 09:00–21:00</p>
+    </div>
+  </div>
+  <div class="container footer-bottom">© 2026 Rose Nail. Все права защищены. Цены указаны в BYN.</div>
+</footer>
+
+<div class="mobile-cta">
+  <a href="tel:+375291234567" class="m-call">📞 Позвонить</a>
+  <a href="index.html#booking" class="m-book">Записаться</a>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Политика конфиденциальности — Rose Nail</title>
+<meta name="description" content="Политика конфиденциальности студии Rose Nail: какие данные мы собираем, зачем, как храним и как вы можете их удалить. Обработка персональных данных по законодательству РБ.">
+<link rel="canonical" href="https://rosenail.by/privacy.html">
+<meta name="robots" content="index, follow">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo"><span class="logo-mark">✦</span> Rose Nail</a>
+    <nav class="nav" aria-label="Основная навигация">
+      <a href="index.html">Главная</a>
+      <a href="catalog.html">Каталог</a>
+      <a href="faq.html">Вопросы</a>
+      <a href="contacts.html">Контакты</a>
+    </nav>
+    <div class="header-actions">
+      <a href="tel:+375291234567" class="btn btn-ghost btn-sm">📞 Позвонить</a>
+      <a href="index.html#booking" class="btn btn-primary btn-sm">Записаться</a>
+    </div>
+    <button class="burger" aria-label="Открыть меню">☰</button>
+  </div>
+</header>
+
+<div class="page-hero container">
+  <span class="eyebrow">Документы</span>
+  <h1>Политика конфиденциальности</h1>
+  <p>Последнее обновление: 1 января 2026 года</p>
+</div>
+
+<section>
+  <div class="container" style="max-width:820px">
+    <div class="reveal">
+      <h2>1. Общие положения</h2>
+      <p>Настоящая Политика описывает, как студия маникюра Rose Nail (далее — «Студия», «мы») собирает, использует и защищает персональные данные посетителей сайта rosenail.by. Используя сайт и отправляя заявку, вы соглашаетесь с условиями этой Политики.</p>
+
+      <h2 style="margin-top:34px">2. Какие данные мы собираем</h2>
+      <p>Мы обрабатываем только те данные, которые вы сообщаете добровольно через форму записи:</p>
+      <ul style="color:var(--muted);padding-left:22px;line-height:2;margin-top:10px">
+        <li>имя;</li>
+        <li>номер телефона;</li>
+        <li>выбранная услуга, дата и время;</li>
+        <li>комментарий к заявке (при наличии).</li>
+      </ul>
+      <p style="margin-top:10px">Также автоматически может собираться обезличенная техническая информация: тип устройства, браузер, страницы посещения.</p>
+
+      <h2 style="margin-top:34px">3. Зачем мы используем данные</h2>
+      <p>Данные нужны исключительно для того, чтобы связаться с вами, подтвердить запись, напомнить о визите и уточнить детали услуги. Мы не используем их для навязчивых рассылок и не передаём третьим лицам, за исключением случаев, предусмотренных законодательством Республики Беларусь.</p>
+
+      <h2 style="margin-top:34px">4. Срок хранения</h2>
+      <p>Заявки хранятся не более 12 месяцев с момента обращения. После этого они удаляются или обезличиваются.</p>
+
+      <h2 style="margin-top:34px">5. Ваши права</h2>
+      <p>Вы вправе в любой момент запросить информацию о своих данных, потребовать их уточнения или удаления. Для этого напишите на <a href="mailto:hello@rosenail.by" style="color:var(--pink-2);text-decoration:underline">hello@rosenail.by</a> или позвоните по телефону <a href="tel:+375291234567" style="color:var(--pink-2);text-decoration:underline">+375 (29) 123-45-67</a>. Мы обработаем запрос в течение 2 рабочих дней.</p>
+
+      <h2 style="margin-top:34px">6. Файлы cookie</h2>
+      <p>Сайт может использовать cookie для корректной работы форм и сбора обезличенной статистики. Вы можете отключить cookie в настройках браузера — часть функций при этом может работать некорректно.</p>
+
+      <h2 style="margin-top:34px">7. Контакты</h2>
+      <p>Студия Rose Nail, г. Минск, ул. Зыбицкая, 4, 2 этаж, каб. 12.<br>
+      Телефон: <a href="tel:+375291234567" style="color:var(--pink-2);text-decoration:underline">+375 (29) 123-45-67</a><br>
+      E-mail: <a href="mailto:hello@rosenail.by" style="color:var(--pink-2);text-decoration:underline">hello@rosenail.by</a></p>
+
+      <p style="margin-top:34px"><a href="index.html" class="btn btn-outline">← Вернуться на главную</a></p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a href="index.html" class="logo" style="margin-bottom:14px"><span class="logo-mark">✦</span> Rose Nail</a>
+      <p>Студия маникюра в центре Минска. Работаем с 2016 года.</p>
+    </div>
+    <div>
+      <h4>Навигация</h4>
+      <a href="index.html">Главная</a>
+      <a href="catalog.html">Каталог и цены</a>
+      <a href="faq.html">Частые вопросы</a>
+      <a href="contacts.html">Контакты и карта</a>
+    </div>
+    <div>
+      <h4>Документы</h4>
+      <a href="privacy.html">Политика конфиденциальности</a>
+      <a href="thanks.html">Страница «Спасибо»</a>
+    </div>
+    <div>
+      <h4>Контакты</h4>
+      <a href="tel:+375291234567">+375 (29) 123-45-67</a>
+      <p>Минск, ул. Зыбицкая, 4</p>
+      <p>Пн–Сб 09:00–21:00</p>
+    </div>
+  </div>
+  <div class="container footer-bottom">© 2026 Rose Nail. Все права защищены. Цены указаны в BYN.</div>
+</footer>
+
+<div class="mobile-cta">
+  <a href="tel:+375291234567" class="m-call">📞 Позвонить</a>
+  <a href="index.html#booking" class="m-book">Записаться</a>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Спасибо! Заявка принята — Rose Nail</title>
+<meta name="description" content="Спасибо за заявку в студию Rose Nail! Мы свяжемся с вами в течение 2 часов, чтобы подтвердить запись на маникюр.">
+<meta name="robots" content="noindex, follow">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo"><span class="logo-mark">✦</span> Rose Nail</a>
+    <nav class="nav" aria-label="Основная навигация">
+      <a href="index.html">Главная</a>
+      <a href="catalog.html">Каталог</a>
+      <a href="faq.html">Вопросы</a>
+      <a href="contacts.html">Контакты</a>
+    </nav>
+    <div class="header-actions">
+      <a href="tel:+375291234567" class="btn btn-ghost btn-sm">📞 Позвонить</a>
+      <a href="index.html#booking" class="btn btn-primary btn-sm">Записаться</a>
+    </div>
+    <button class="burger" aria-label="Открыть меню">☰</button>
+  </div>
+</header>
+
+<div class="err-wrap">
+  <div class="container" style="max-width:620px">
+    <div style="font-size:74px;margin-bottom:18px" class="pop">💅</div>
+    <h1 style="margin-bottom:16px">Спасибо, заявка принята!</h1>
+    <p class="lead" style="margin-bottom:14px">Мы уже получили вашу заявку и свяжемся с вами <strong style="color:var(--pink-2)">в течение 2 часов</strong> в рабочее время, чтобы подтвердить дату и время визита.</p>
+    <p style="margin-bottom:30px">Если нужно быстрее — позвоните нам напрямую.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <a href="tel:+375291234567" class="btn btn-primary">📞 Позвонить</a>
+      <a href="catalog.html" class="btn btn-outline">Вернуться в каталог</a>
+    </div>
+    <p style="margin-top:34px;font-size:14px">Пока ждёте — загляните в <a href="faq.html" style="color:var(--pink-2);text-decoration:underline">частые вопросы</a> или посмотрите <a href="contacts.html" style="color:var(--pink-2);text-decoration:underline">как нас найти</a>.</p>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a href="index.html" class="logo" style="margin-bottom:14px"><span class="logo-mark">✦</span> Rose Nail</a>
+      <p>Студия маникюра в центре Минска. Работаем с 2016 года.</p>
+    </div>
+    <div>
+      <h4>Навигация</h4>
+      <a href="index.html">Главная</a>
+      <a href="catalog.html">Каталог и цены</a>
+      <a href="faq.html">Частые вопросы</a>
+      <a href="contacts.html">Контакты и карта</a>
+    </div>
+    <div>
+      <h4>Документы</h4>
+      <a href="privacy.html">Политика конфиденциальности</a>
+      <a href="thanks.html">Страница «Спасибо»</a>
+    </div>
+    <div>
+      <h4>Контакты</h4>
+      <a href="tel:+375291234567">+375 (29) 123-45-67</a>
+      <p>Минск, ул. Зыбицкая, 4</p>
+      <p>Пн–Сб 09:00–21:00</p>
+    </div>
+  </div>
+  <div class="container footer-bottom">© 2026 Rose Nail. Все права защищены. Цены указаны в BYN.</div>
+</footer>
+
+<div class="mobile-cta">
+  <a href="tel:+375291234567" class="m-call">📞 Позвонить</a>
+  <a href="index.html#booking" class="m-book">Записаться</a>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Страница не найдена (404) — Rose Nail</title>
+<meta name="description" content="Такой страницы нет. Вернитесь на главную сайта студии маникюра Rose Nail или откройте каталог услуг с ценами в BYN.">
+<meta name="robots" content="noindex, follow">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo"><span class="logo-mark">✦</span> Rose Nail</a>
+    <nav class="nav" aria-label="Основная навигация">
+      <a href="index.html">Главная</a>
+      <a href="catalog.html">Каталог</a>
+      <a href="faq.html">Вопросы</a>
+      <a href="contacts.html">Контакты</a>
+    </nav>
+    <div class="header-actions">
+      <a href="tel:+375291234567" class="btn btn-ghost btn-sm">📞 Позвонить</a>
+      <a href="index.html#booking" class="btn btn-primary btn-sm">Записаться</a>
+    </div>
+    <button class="burger" aria-label="Открыть меню">☰</button>
+  </div>
+</header>
+
+<div class="err-wrap">
+  <div class="container">
+    <div class="err-code">404</div>
+    <h1 style="margin:12px 0 16px">Такой страницы нет</h1>
+    <p class="lead" style="max-width:520px;margin:0 auto 30px">Похоже, страница снята с публикации или адрес набран с ошибкой. Но у нас есть кое-что получше — каталог с ценами и запись онлайн.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <a href="index.html" class="btn btn-primary">На главную</a>
+      <a href="catalog.html" class="btn btn-outline">Каталог услуг</a>
+      <a href="tel:+375291234567" class="btn btn-ghost">📞 Позвонить</a>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a href="index.html" class="logo" style="margin-bottom:14px"><span class="logo-mark">✦</span> Rose Nail</a>
+      <p>Студия маникюра в центре Минска. Работаем с 2016 года.</p>
+    </div>
+    <div>
+      <h4>Навигация</h4>
+      <a href="index.html">Главная</a>
+      <a href="catalog.html">Каталог и цены</a>
+      <a href="faq.html">Частые вопросы</a>
+      <a href="contacts.html">Контакты и карта</a>
+    </div>
+    <div>
+      <h4>Документы</h4>
+      <a href="privacy.html">Политика конфиденциальности</a>
+      <a href="thanks.html">Страница «Спасибо»</a>
+    </div>
+    <div>
+      <h4>Контакты</h4>
+      <a href="tel:+375291234567">+375 (29) 123-45-67</a>
+      <p>Минск, ул. Зыбицкая, 4</p>
+      <p>Пн–Сб 09:00–21:00</p>
+    </div>
+  </div>
+  <div class="container footer-bottom">© 2026 Rose Nail. Все права защищены. Цены указаны в BYN.</div>
+</footer>
+
+<div class="mobile-cta">
+  <a href="tel:+375291234567" class="m-call">📞 Позвонить</a>
+  <a href="index.html#booking" class="m-book">Записаться</a>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
